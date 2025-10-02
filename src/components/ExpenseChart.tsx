@@ -1,7 +1,7 @@
 // src/components/ExpenseChart.tsx
 import React from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
-import { type Expense } from "./ExpenseForm";
+import { type Expense } from "./types/Expense";
 
 const COLORS = ["#f87171", "#60a5fa", "#34d399", "#fbbf24", "#a78bfa"];
 
