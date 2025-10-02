@@ -1,79 +1,54 @@
-import React, { useState } from "react";
-import { type Expense } from "./ExpenseForm";
+// src/components/ExpenseList.tsx
+import React from "react";
+import { type Expense } from "./types/Expense";
 
 interface ExpenseListProps {
   expenses: Expense[];
+  onRemoveExpense: (id: string) => void;
 }
 
-export default function ExpenseList({ expenses }: ExpenseListProps) {
-  const [categoryFilter, setCategoryFilter] = useState("All");
-  const [dateFilter, setDateFilter] = useState(""); // format: "YYYY-MM"
-
-  const categories = ["All", "Food", "Transport", "Entertainment", "Other"];
-
-  const filtered = expenses.filter((e) => {
-    const matchCategory =
-      categoryFilter === "All" ? true : e.category === categoryFilter;
-
-    const matchDate = dateFilter
-      ? e.date.startsWith(dateFilter) // date is "YYYY-MM-DD"
-      : true;
-
-    return matchCategory && matchDate;
-  });
-
+const ExpenseList: React.FC<ExpenseListProps> = ({
+  expenses,
+  onRemoveExpense,
+}) => {
   return (
-    <div className='bg-white dark:bg-gray-900 p-4 rounded-xl shadow-md space-y-4'>
-      {/* Filters */}
-      <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'>
-        <h2 className='text-lg font-semibold text-gray-800 dark:text-white'>
-          Expenses
-        </h2>
+    <div className='mt-8'>
+      <h2 className='text-xl font-semibold mb-4'>Expenses</h2>
 
-        <div className='flex gap-2'>
-          {/* Category filter */}
-          <select
-            title='Filter by category'
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            className='border rounded-md px-2 py-1 text-sm'
-          >
-            {categories.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-
-          {/* Date filter */}
-          <input
-            title='Filter by month'
-            type='month'
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className='border rounded-md px-2 py-1 text-sm'
-          />
-        </div>
-      </div>
-
-      {/* List */}
-      <ul className='space-y-2'>
-        {filtered.length === 0 && (
-          <li className='text-sm text-gray-500 dark:text-gray-400'>
-            No expenses found.
-          </li>
-        )}
-
-        {filtered.map((exp) => (
-          <li
-            key={exp.id}
-            className='flex justify-between text-sm border-b last:border-none pb-1'
-          >
-            <span>
-              {exp.description} - {exp.category} ({exp.date})
-            </span>
-            <span className='font-medium'>${exp.amount.toFixed(2)}</span>
-          </li>
-        ))}
-      </ul>
+      {expenses.length === 0 ? (
+        <p className='text-gray-500'>No expenses found.</p>
+      ) : (
+        <ul className='space-y-3'>
+          {expenses.map((e) => (
+            <li
+              key={e.id}
+              className='flex justify-between items-center p-3 bg-gray-100 rounded shadow'
+            >
+              <div>
+                <p className='font-medium'>{e.description}</p>
+                <p className='text-sm text-gray-500'>{e.category}</p>
+              </div>
+              <div className='flex items-center gap-4'>
+                <p
+                  className={`font-bold ${
+                    e.amount < 0 ? "text-red-600" : "text-green-600"
+                  }`}
+                >
+                  {e.amount < 0 ? "-" : "+"}${Math.abs(e.amount).toFixed(2)}
+                </p>
+                <button
+                  className='text-red-500 hover:text-red-700'
+                  onClick={() => onRemoveExpense(e.id)}
+                >
+                  ✕
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
-}
+};
+
+export default ExpenseList;

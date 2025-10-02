@@ -1,42 +1,44 @@
 import React, { useState } from "react";
-
-export type Expense = {
-  id: string;
-  description: string;
-  amount: number;
-  category: string;
-  date: string;
-};
+import { type Expense } from "./types/Expense";
 
 interface ExpenseFormProps {
-  onAdd: (expense: Expense) => void;
+  onAddExpense: (expense: Expense) => void;
 }
 
-export default function ExpenseForm({ onAdd }: ExpenseFormProps) {
+export default function ExpenseForm({ onAddExpense }: ExpenseFormProps) {
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Other");
   const [date, setDate] = useState("");
+  const [type, setType] = useState<"Income" | "Expense">("Expense");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!description || !amount || !date) return;
 
+    let parsedAmount = Math.abs(parseFloat(amount));
+    if (type === "Expense") {
+      parsedAmount = -parsedAmount;
+    }
+
     const newExpense: Expense = {
       id: crypto.randomUUID(),
+      title: description, // Use description as title or adjust as needed
       description,
-      amount: parseFloat(amount),
+      amount: parsedAmount,
+      type,
       category,
       date,
     };
 
-    onAdd(newExpense);
+    onAddExpense(newExpense);
 
     // reset form
     setDescription("");
     setAmount("");
     setCategory("Other");
     setDate("");
+    setType("Expense");
   }
 
   return (
@@ -47,6 +49,19 @@ export default function ExpenseForm({ onAdd }: ExpenseFormProps) {
       <h2 className='text-lg font-semibold text-gray-800 dark:text-white'>
         Add Expense
       </h2>
+
+      <div>
+        <label className='block text-sm mb-1'>Type</label>
+        <select
+          title='Type'
+          value={type}
+          onChange={(e) => setType(e.target.value as "Income" | "Expense")}
+          className='w-full border rounded-md px-3 py-2 text-sm'
+        >
+          <option value='Expense'>Expense</option>
+          <option value='Income'>Income</option>
+        </select>
+      </div>
 
       <div>
         <label className='block text-sm mb-1'>Description</label>
